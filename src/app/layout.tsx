@@ -11,8 +11,15 @@ import "./globals.css";
 const sans = Atkinson_Hyperlegible_Next({
   variable: "--font-atkinson",
   subsets: ["latin"],
-  // Real italics for <em>; without them the browser slants the upright face.
-  style: ["normal", "italic"],
+});
+
+// Real italics for <em> and <cite>; without them the browser slants the
+// upright face. Separate so that pages without italics do not preload it.
+const italic = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson-italic",
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
 });
 
 const mono = Atkinson_Hyperlegible_Mono({
@@ -33,7 +40,7 @@ export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${italic.variable} ${mono.variable}`}>
       <body>
         <a
           href="#main"

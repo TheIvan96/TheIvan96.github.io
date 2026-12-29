@@ -39,6 +39,11 @@
     text-decoration-thickness: 4px;
   }
 
+  em,
+  cite {
+    font-family: var(--font-atkinson-italic), var(--font-sans);
+  }
+
   h1,
   h2,
   h3 {
