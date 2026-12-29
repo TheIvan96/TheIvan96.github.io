@@ -628,6 +628,19 @@ export default function CaseStudy() {
             reader speaks another language.
           </li>
         </ul>
+        <h3 className="mt-8 text-xl font-bold">Found in code review</h3>
+        <ul>
+          <li>
+            The no-break space fix had a gap. The switch between the two
+            forms of a message also flipped when the list closed and the
+            status was emptied. So &quot;No results&quot;, then Escape, then
+            &quot;No results&quot; again produced the same text twice, and
+            the second one would have been silent. A review of the code found
+            it, and I had not hit it by hand. The switch now flips only for a
+            message that is spoken. A test covers this case, and on retest
+            VoiceOver said &quot;No results&quot; both times.
+          </li>
+        </ul>
       </Section>
 
       <Section id="testing">
@@ -685,6 +698,17 @@ export default function CaseStudy() {
           These checks confirm that attributes are present and that keys do
           what the table says. They cannot tell me what a screen reader says
           out loud.
+        </p>
+        <p>
+          Lighthouse runs in the same pipeline and again on the published
+          site. On the published site, as the median of three lab runs with
+          the mobile profile, the largest contentful paint was 1.1 seconds on
+          both pages, with a layout shift of 0 and a total blocking time of 0
+          milliseconds. A lab run cannot measure INP, which needs real
+          visits. The scores were 100 in every category on the home page.
+          This page scores 95 for accessibility: the one failed audit is the
+          missing label on the inaccessible demo in section 3, which is there
+          on purpose.
         </p>
 
         <h3 className="mt-8 text-xl font-bold">Manual</h3>
