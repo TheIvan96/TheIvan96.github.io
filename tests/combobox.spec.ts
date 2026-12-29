@@ -1,8 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { comboboxPath as url } from "../src/content/site";
 import { typeAndHighlightFirst } from "./react-aria";
-
-const url = "/case-studies/accessible-combobox/";
 
 const setup = async (page: Page) => {
   await page.goto(url);
@@ -259,6 +258,7 @@ test("the same status message twice in a row is emptied in between", async ({
 test("the same status message differs after the list was closed in between", async ({
   page,
 }) => {
+  await page.clock.install();
   const { input, status } = await setup(page);
   const raw = () => status.evaluate((el) => el.textContent);
   await input.fill("zzz");
@@ -267,7 +267,7 @@ test("the same status message differs after the list was closed in between", asy
   await input.press("Escape");
   await expect(status).toHaveText("");
   // Longer than the pause before an empty message is written.
-  await page.waitForTimeout(700);
+  await page.clock.runFor(700);
   await input.press("z");
   await expect.poll(raw).toContain("No results");
   expect(await raw()).not.toBe(first);

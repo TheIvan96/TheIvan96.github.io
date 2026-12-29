@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const url = "/case-studies/accessible-combobox/";
+import { comboboxPath as url } from "../src/content/site";
 
 test("print hides navigation and replaces demos with images", async ({
   page,

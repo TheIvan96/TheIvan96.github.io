@@ -1,3 +1,5 @@
+import { comboboxPath } from "./site";
+
 export type Project = {
   title: string;
   status: "Case study" | "In progress";
@@ -14,7 +16,7 @@ export const projects: Project[] = [
       "A combobox in React and TypeScript, built three times: the way it often ships, by hand so it works with a keyboard and a screen reader, and with React Aria. The case study covers the decisions, the alternatives I rejected and the testing.",
     stack: "React, TypeScript, Playwright, axe",
     link: {
-      href: "/case-studies/accessible-combobox/",
+      href: comboboxPath,
       label: "Read the case study",
     },
   },

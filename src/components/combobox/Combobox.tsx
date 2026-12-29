@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+const NO_RESULTS = "No results";
+
 type Props = { label: string; options: string[]; name?: string };
 
 // Editable combobox with list autocomplete, after the WAI-ARIA APG pattern:
@@ -17,28 +19,29 @@ export function Combobox({ label, options, name }: Props) {
 
   const query = value.trim().toLowerCase();
   const matches = options.filter((o) => o.toLowerCase().includes(query));
-  // A listbox must contain options, so with no matches the popup is not shown.
+  // `open` is what the person asked for, `expanded` is what is on screen: a
+  // listbox must contain options, so with no matches it is not shown.
   const expanded = open && matches.length > 0;
 
-  const count = `${matches.length} ${matches.length === 1 ? "result" : "results"} available`;
-  const message = !open ? "" : matches.length === 0 ? "No results" : count;
+  const countMessage = `${matches.length} ${matches.length === 1 ? "result" : "results"} available`;
+  const message = !open ? "" : matches.length === 0 ? NO_RESULTS : countMessage;
   // VoiceOver with Chrome did not speak "No results" from a polite region,
   // with or without a pause: its own "collapsed" announcement won. The region
   // is assertive, and the pause keeps it from cutting off every typed key.
   // "No results" waits longer: when the list collapses VoiceOver also reads
   // the typed text back, and that cut the message short.
   const [announced, setAnnounced] = useState("");
-  const odd = useRef(false);
+  const addNbsp = useRef(false);
   useEffect(() => {
-    const pause = message === "No results" ? 1500 : 500;
+    const pause = message === NO_RESULTS ? 1500 : 500;
     const timer = setTimeout(() => {
       // VoiceOver stayed silent when a message matched the one it spoke last,
       // even with the region emptied in between. A trailing no-break space on
       // every other message makes two in a row differ.
       // Only a spoken message flips it: closing the list in between must not
       // bring the next message back to the same string.
-      if (message) odd.current = !odd.current;
-      setAnnounced(message && odd.current ? `${message}\u00a0` : message);
+      if (message) addNbsp.current = !addNbsp.current;
+      setAnnounced(message && addNbsp.current ? `${message}\u00a0` : message);
     }, pause);
     return () => {
       clearTimeout(timer);
@@ -81,13 +84,15 @@ export function Combobox({ label, options, name }: Props) {
         else setActive(active === 0 ? last : active - 1);
         return;
       }
-      case "Enter":
+      case "Enter": {
         // With no active option Enter keeps its default, so forms still submit.
-        if (expanded && active >= 0) {
+        const option = matches[active];
+        if (expanded && option) {
           e.preventDefault();
-          select(matches[active]);
+          select(option);
         }
         return;
+      }
       case "Escape":
         // First Escape closes the list, a second one clears the field.
         if (open) close();
@@ -182,7 +187,7 @@ export function Combobox({ label, options, name }: Props) {
       </ul>
       {/* #region status */}
       {open && matches.length === 0 && (
-        <p className="mt-1 text-base">No results</p>
+        <p className="mt-1 text-base">{NO_RESULTS}</p>
       )}
       <p role="status" aria-live="assertive" className="sr-only">
         {announced}

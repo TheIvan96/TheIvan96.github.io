@@ -1,38 +1,24 @@
 import { expect, test, type Page } from "@playwright/test";
+import { comboboxPath as url } from "../src/content/site";
 import { typeAndHighlightFirst } from "./react-aria";
 
 // What Chrome exposes to assistive technology, read from its accessibility
 // tree. This is the data a screen reader starts from, not what it speaks.
-const url = "/case-studies/accessible-combobox/";
-
-type AXNode = {
-  ignored: boolean;
-  backendDOMNodeId?: number;
-  role?: { value: string };
-  name?: { value: string };
-  value?: { value: string };
-  properties?: {
-    name: string;
-    value: { value?: unknown; relatedNodes?: { backendDOMNodeId: number }[] };
-  }[];
-};
-
 async function focusedNode(page: Page) {
   const cdp = await page.context().newCDPSession(page);
-  const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
-    nodes: AXNode[];
-  };
+  const { nodes } = await cdp.send("Accessibility.getFullAXTree");
   await cdp.detach();
-  const prop = (node: AXNode, name: string) =>
+  const prop = (node: (typeof nodes)[number], name: string) =>
     node.properties?.find((p) => p.name === name)?.value;
   const node = nodes.find(
     (n) =>
       !n.ignored &&
       n.role?.value !== "RootWebArea" &&
       prop(n, "focused")?.value === true,
-  )!;
+  );
+  if (!node) throw new Error("No focused node in the accessibility tree");
   const activeId = prop(node, "activedescendant")?.relatedNodes?.[0]
-    .backendDOMNodeId;
+    ?.backendDOMNodeId;
   const active =
     activeId === undefined
       ? undefined

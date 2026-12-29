@@ -1,4 +1,4 @@
-import { basePath, siteUrl } from "@/content/site";
+import { basePath, comboboxPath, siteUrl } from "@/content/site";
 
 // Frame around a live demo: a heading, the demo itself and notes below it.
 // In print the demo is replaced by a screenshot (made by scripts/build-pdf.mts)
@@ -33,8 +33,8 @@ export function DemoFrame({
           className="w-full max-w-80 border-2 border-ink"
         />
         <figcaption className="mt-2 text-sm">
-          Static image. The live demo is at {siteUrl}
-          /case-studies/accessible-combobox/
+          Static image. The live demo is at{" "}
+          {`${siteUrl}${basePath}${comboboxPath}`}
         </figcaption>
       </figure>
       <div data-demo-notes className="copy mt-4 text-base">

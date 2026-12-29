@@ -4,7 +4,7 @@ import { projects } from "@/content/projects";
 // Status is written in the badge; the colour only repeats it.
 const statusStyle = {
   "Case study": "bg-ink text-paper",
-  "In progress": "bg-focus text-surface",
+  "In progress": "bg-accent text-surface",
 };
 
 export function ProjectList() {

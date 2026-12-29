@@ -1,16 +1,17 @@
 import { Kbd } from "@/components/Kbd";
+import { PageTitle } from "@/components/PageTitle";
 import { ProjectList } from "@/components/ProjectList";
 
 const section = "border-t-2 border-ink py-12";
 const heading = "text-5xl font-extrabold";
 
 // Spec-style header block: the facts a reader needs before deciding to read on.
-const facts: [string, React.ReactNode][] = [
+const facts: [string, string][] = [
   ["Role", "Frontend Chapter Lead"],
   ["Works with", "React, TypeScript, Next.js, Tailwind CSS"],
 ];
 
-const contacts: [string, string, string?][] = [
+const contacts: [string, string, string][] = [
   [
     "Email",
     "ivan.esposito.cpl@gmail.com",
@@ -24,17 +25,26 @@ const contacts: [string, string, string?][] = [
   ["GitHub", "github.com/TheIvan96", "https://github.com/TheIvan96"],
 ];
 
+// Term and value pairs, coloured for the black bands.
+function BandList({ items }: { items: [string, React.ReactNode][] }) {
+  return (
+    <dl className="measure grid gap-x-8 gap-y-2 sm:grid-cols-[8rem_1fr]">
+      {items.map(([term, value]) => (
+        <div key={term} className="sm:contents">
+          <dt className="text-base text-band-muted">{term}</dt>
+          <dd className="font-bold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function Home() {
   return (
     <>
       <section aria-labelledby="intro-title" className="band">
         <div className="wrap pt-8 pb-14">
-          <h1
-            id="intro-title"
-            className="border-b-8 border-band-accent print:border-ink pb-6 text-[clamp(3.25rem,13vw,10rem)] leading-[0.9] font-extrabold tracking-[-0.04em]"
-          >
-            Ivan Esposito
-          </h1>
+          <PageTitle id="intro-title">Ivan Esposito</PageTitle>
           <p className="measure mt-8 text-2xl leading-snug">
             I am a frontend engineer working with React, TypeScript and Next.js.
             This site collects my projects and how I built them.
@@ -42,16 +52,9 @@ export default function Home() {
           <p className="mt-4 print:hidden">
             Try this site with the keyboard: press <Kbd>Tab</Kbd> to start.
           </p>
-          <dl className="measure mt-10 grid gap-x-8 gap-y-2 sm:grid-cols-[8rem_1fr]">
-            {facts.map(([term, value]) => (
-              <div key={term} className="sm:contents">
-                <dt className="text-base text-band-muted">
-                  {term}
-                </dt>
-                <dd className="font-bold">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-10">
+            <BandList items={facts} />
+          </div>
         </div>
       </section>
 
@@ -128,16 +131,16 @@ export default function Home() {
           <h2 id="contact-title" className={heading}>
             Contact
           </h2>
-          <dl className="measure mt-6 grid gap-x-8 gap-y-2 sm:grid-cols-[8rem_1fr]">
-            {contacts.map(([label, text, href]) => (
-              <div key={label} className="sm:contents">
-                <dt className="text-base text-band-muted">{label}</dt>
-                <dd className="font-bold">
-                  {href ? <a href={href}>{text}</a> : text}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-6">
+            <BandList
+              items={contacts.map(([label, text, href]) => [
+                label,
+                <a key={href} href={href}>
+                  {text}
+                </a>,
+              ])}
+            />
+          </div>
           <h3 className="mt-10 text-xl font-bold">Privacy</h3>
           <p className="measure mt-2 text-base">
             This site sets no cookies and has no analytics or trackers. It is

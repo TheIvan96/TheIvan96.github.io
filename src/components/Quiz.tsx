@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { sectionNumber, type SectionId } from "@/content/combobox-sections";
 
 type Question = {
   prompt: string;
   options: string[];
   answer: number;
   why: string;
-  section: { href: string; label: string };
+  section: { id: SectionId; label: string };
 };
 
 const questions: Question[] = [
@@ -16,7 +17,7 @@ const questions: Question[] = [
     options: ["On each option in turn", "In the text field", "On the toggle button"],
     answer: 1,
     why: "Focus stays in the text field, so you can keep typing. The input points to the highlighted option with aria-activedescendant.",
-    section: { href: "#focus", label: "Section 5, Focus" },
+    section: { id: "focus", label: "Focus" },
   },
   {
     prompt: "An option is highlighted and you press Tab. What happens?",
@@ -27,7 +28,7 @@ const questions: Question[] = [
     ],
     answer: 2,
     why: "Only Enter or a click changes the value, so moving through a form cannot change it by accident.",
-    section: { href: "#decisions", label: "Section 8, Decisions" },
+    section: { id: "decisions", label: "Decisions" },
   },
   {
     prompt: "Why does the list stay in the page while it is closed?",
@@ -38,7 +39,7 @@ const questions: Question[] = [
     ],
     answer: 0,
     why: "The list is hidden, not removed, so the reference from the input is always valid.",
-    section: { href: "#aria", label: "Section 6, ARIA" },
+    section: { id: "aria", label: "ARIA" },
   },
   {
     prompt: "What did the automated axe scan report on the inaccessible version?",
@@ -49,7 +50,7 @@ const questions: Question[] = [
     ],
     answer: 2,
     why: "axe found the missing label and nothing about the keyboard. That part needs keyboard tests and a person.",
-    section: { href: "#testing", label: "Section 10, Testing" },
+    section: { id: "testing", label: "Testing" },
   },
   {
     prompt: "For a list of 20 options in a real product, what does the case study recommend?",
@@ -60,7 +61,7 @@ const questions: Question[] = [
     ],
     answer: 0,
     why: "A native select is accessible with no extra code. The combobox exists here because filtering is the subject.",
-    section: { href: "#decisions", label: "Section 8, Rejected alternatives" },
+    section: { id: "decisions", label: "Rejected alternatives" },
   },
 ];
 
@@ -109,7 +110,7 @@ export function Quiz() {
               // reader user skipped the feedback and landed on its link.
               tabIndex={0}
               className={`mt-2 border-l-4 pl-3 text-base ${
-                answers[i] === q.answer ? "border-ink" : "border-focus"
+                answers[i] === q.answer ? "border-ink" : "border-accent"
               }`}
             >
               <strong>
@@ -119,7 +120,10 @@ export function Quiz() {
                     ? "Correct."
                     : "Not quite."}
               </strong>{" "}
-              {q.why} <a href={q.section.href}>{q.section.label}</a>
+              {q.why}{" "}
+              <a href={`#${q.section.id}`}>
+                Section {sectionNumber(q.section.id)}, {q.section.label}
+              </a>
             </p>
           )}
         </fieldset>

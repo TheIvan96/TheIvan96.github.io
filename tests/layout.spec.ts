@@ -1,14 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { horizontalOverflow, pages } from "./helpers";
 
 // WCAG 1.4.10 Reflow: no horizontal scrolling at 320 CSS px.
-for (const path of ["/", "/case-studies/accessible-combobox/"]) {
+for (const path of pages) {
   test(`no horizontal overflow at 320px on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   });
 }
 
@@ -21,16 +19,13 @@ test("skip link is the first focus stop and targets main", async ({ page }) => {
 });
 
 // WCAG 1.4.4 Resize Text: a 1280px window zoomed to 200% lays out as 640px.
-for (const path of ["/", "/case-studies/accessible-combobox/"]) {
+for (const path of pages) {
   test(`no horizontal overflow or clipped text at 200% zoom on ${path}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 640, height: 400 });
     await page.goto(path);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
     // Text boxes that cut their content off would hide it at larger sizes.
     const clipped = await page.evaluate(
       () =>
@@ -76,7 +71,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion });
-    for (const path of ["/", "/case-studies/accessible-combobox/"]) {
+    for (const path of pages) {
       await page.goto(path);
       const moving = await page.evaluate(
         () =>
@@ -99,7 +94,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
 }
 
 // The privacy note on the home page says so: no cookies, no storage, no third-party requests.
-for (const path of ["/", "/case-studies/accessible-combobox/"]) {
+for (const path of pages) {
   test(`no cookies, storage or third-party requests on ${path}`, async ({
     page,
     context,

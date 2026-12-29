@@ -11,7 +11,7 @@
   /* Two accents, small touches only. Purple works on light surfaces:
      contrast 5.7 with white text, 5.3 on the page. Green is for the black
      bands only (15.0 on black, 1.3 on the page), never on a light surface. */
-  --color-focus: #7b3fe4;
+  --color-accent: #7b3fe4;
   --color-band-accent: #a4f000;
   --color-tint: #ece4ff;
   --color-band-muted: #c9c9c9;
@@ -62,12 +62,12 @@
     outline: 3px solid var(--color-ink);
     outline-offset: 0;
     /* 4px of the halo show outside the 3px outline. */
-    box-shadow: 0 0 0 7px var(--color-focus);
+    box-shadow: 0 0 0 7px var(--color-accent);
   }
 
   /* Links sit inside text, where a halo would cover the lines around them. */
   a:focus-visible {
-    background: var(--color-focus);
+    background: var(--color-accent);
     color: var(--color-surface);
     box-shadow: none;
   }

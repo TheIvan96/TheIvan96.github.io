@@ -5,9 +5,10 @@ import { spawn } from "node:child_process";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { chromium } from "@playwright/test";
+import { comboboxPath } from "../src/content/site.ts";
 
 const port = 4175;
-const url = `http://localhost:${port}/case-studies/accessible-combobox/`;
+const url = `http://localhost:${port}${comboboxPath}`;
 const pdfPath = "out/case-studies/accessible-combobox.pdf";
 // Copy for `next dev`, which serves public/ and not out/. Not committed.
 const devPdfPath = "public/case-studies/accessible-combobox.pdf";
@@ -40,8 +41,11 @@ try {
   await page.addStyleTag({ content: "[data-demo-notes]{visibility:hidden}" });
   const shot = async (name: string, frame: string, popup: string) => {
     // The demo itself, which can be narrower than its frame.
-    const a = (await page.locator(`${frame} [data-demo-live] > *`).boundingBox())!;
-    const b = (await page.locator(popup).boundingBox())!;
+    const demoBox = await page
+      .locator(`${frame} [data-demo-live] > *`)
+      .boundingBox();
+    const popupBox = await page.locator(popup).boundingBox();
+    if (!demoBox || !popupBox) throw new Error(`Demo "${name}" is not open`);
     const pad = 8;
     for (const dir of ["public/demo-images", "out/demo-images"]) {
       mkdirSync(dir, { recursive: true });
@@ -49,10 +53,10 @@ try {
     await page.screenshot({
       path: `public/demo-images/${name}.png`,
       clip: {
-        x: a.x - pad,
-        y: a.y - pad,
-        width: a.width + pad * 2,
-        height: b.y + b.height - a.y + pad * 2,
+        x: demoBox.x - pad,
+        y: demoBox.y - pad,
+        width: demoBox.width + pad * 2,
+        height: popupBox.y + popupBox.height - demoBox.y + pad * 2,
       },
     });
     copyFileSync(

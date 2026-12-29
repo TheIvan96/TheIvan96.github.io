@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { comboboxPath as url } from "../src/content/site";
 
-const url = "/case-studies/accessible-combobox/";
 const correct = [
   "In the text field",
   "The list closes and focus moves on, without picking the option",

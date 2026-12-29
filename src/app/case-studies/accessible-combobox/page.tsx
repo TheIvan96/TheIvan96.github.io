@@ -1,14 +1,21 @@
 import { readFileSync } from "node:fs";
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { AriaCombobox } from "@/components/combobox/AriaCombobox";
 import { BrokenCombobox } from "@/components/combobox/BrokenCombobox";
 import { Combobox } from "@/components/combobox/Combobox";
 import { regions } from "@/components/combobox/regions";
 import { DemoFrame } from "@/components/DemoFrame";
-import { basePath } from "@/content/site";
 import { Kbd } from "@/components/Kbd";
 import { Quiz } from "@/components/Quiz";
+import {
+  sectionIds,
+  sectionNumber,
+  sections,
+  type SectionId,
+} from "@/content/combobox-sections";
+import { basePath } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Building an accessible combobox | Ivan Esposito",
@@ -20,24 +27,8 @@ const source = "src/components/combobox/Combobox.tsx";
 const ariaSource = "src/components/combobox/AriaCombobox.tsx";
 
 // Counted at build time so the comparison cannot go stale.
-const lines = (file: string) =>
+const countLines = (file: string) =>
   readFileSync(file, "utf8").trimEnd().split("\n").length;
-
-const sections = [
-  ["summary", "Summary"],
-  ["problem", "The problem and who it affects"],
-  ["demo", "Try it"],
-  ["keyboard", "Keyboard"],
-  ["focus", "Focus"],
-  ["aria", "ARIA"],
-  ["screen-readers", "Screen readers"],
-  ["decisions", "Decisions and rejected alternatives"],
-  ["limitations", "Known limitations"],
-  ["testing", "Testing"],
-  ["quiz", "Quick quiz"],
-] as const;
-
-type SectionId = (typeof sections)[number][0];
 
 function Section({
   id,
@@ -46,7 +37,6 @@ function Section({
   id: SectionId;
   children: React.ReactNode;
 }) {
-  const index = sections.findIndex(([sectionId]) => sectionId === id);
   return (
     <section
       id={id}
@@ -54,10 +44,50 @@ function Section({
       className="copy measure border-t-2 border-ink py-10"
     >
       <h2 id={`${id}-title`} className="text-4xl font-extrabold sm:text-5xl">
-        {index + 1}. {sections[index][1]}
+        {sectionNumber(id)}. {sections[id]}
       </h2>
       {children}
     </section>
+  );
+}
+
+// Two columns: a row header (a key or a test step) and what happens.
+function StepTable({
+  head,
+  rows,
+  rowHeadClassName = "",
+}: {
+  head: [string, string];
+  rows: [React.ReactNode, React.ReactNode][];
+  rowHeadClassName?: string;
+}) {
+  return (
+    <table className="mt-4 w-full border-collapse text-base">
+      <thead>
+        <tr className="border-b-2 border-ink text-left">
+          <th scope="col" className="py-2 pr-4 font-bold">
+            {head[0]}
+          </th>
+          <th scope="col" className="py-2 font-bold">
+            {head[1]}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {/* The rows never change order, so the index is a stable key. */}
+        {rows.map(([rowHead, cell], i) => (
+          <tr key={i} className="border-b border-rule align-top">
+            <th
+              scope="row"
+              className={`py-3 pr-4 text-left font-normal ${rowHeadClassName}`}
+            >
+              {rowHead}
+            </th>
+            <td className="py-3">{cell}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -99,7 +129,7 @@ const keys: [React.ReactNode, string][] = [
 ];
 
 // Recorded by hand, 29 December 2026. Step, announcement, translation.
-const spoken = [
+const spoken: [string, string, string][] = [
   [
     "Focus on the field",
     "Region, riquadro elenco a comparsa contratto, casella combinata",
@@ -114,7 +144,7 @@ const spoken = [
 ];
 
 // Asserted in tests/ax-tree.spec.ts.
-const exposed = [
+const exposed: [string, string][] = [
   ["Focus on the field", 'Combobox named "Region", collapsed.'],
   ["Down Arrow", 'Expanded. Active option "Abruzzo", selected.'],
   ["Down Arrow again", 'Active option "Basilicata", selected.'],
@@ -157,10 +187,10 @@ export default function CaseStudy() {
           On this page
         </h2>
         <ol className="mt-2 list-decimal pl-6 sm:columns-2">
-          {sections.map(([id, title]) => (
+          {sectionIds.map((id) => (
             <li key={id} className="break-inside-avoid py-0.5">
               <a href={`#${id}`}>
-                {title}
+                {sections[id]}
               </a>
             </li>
           ))}
@@ -180,7 +210,7 @@ export default function CaseStudy() {
           </a>
           . This page has a live inaccessible version, a live accessible
           version and a third one built with React Aria, the reasoning behind
-          the accessible one, and the tests I ran. Section 9 lists the limits and the
+          the accessible one, and the tests I ran. Section {sectionNumber("limitations")} lists the limits and the
           problems that manual testing found.
         </p>
       </Section>
@@ -276,7 +306,7 @@ export default function CaseStudy() {
                 React Aria Components
               </a>
               , the library I use at work. Its source file is{" "}
-              {lines(ariaSource)} lines long, against {lines(source)} for the
+              {countLines(ariaSource)} lines long, against {countLines(source)} for the
               version I wrote by hand, and none of those lines handle keys or
               ARIA states. The library makes some choices differently:
             </p>
@@ -310,28 +340,11 @@ export default function CaseStudy() {
 
       <Section id="keyboard">
         <p>Focus is in the text field for all of these.</p>
-        <table className="mt-4 w-full border-collapse text-base">
-          <thead>
-            <tr className="border-b-2 border-ink text-left">
-              <th scope="col" className="py-2 pr-4 font-bold">
-                Key
-              </th>
-              <th scope="col" className="py-2 font-bold">
-                What it does
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {keys.map(([key, action]) => (
-              <tr key={action} className="border-b border-rule align-top">
-                <th scope="row" className="py-3 pr-4 text-left leading-loose font-normal">
-                  {key}
-                </th>
-                <td className="py-3">{action}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <StepTable
+          head={["Key", "What it does"]}
+          rows={keys}
+          rowHeadClassName="leading-loose"
+        />
         <CodeBlock file={source} region="keyboard" />
       </Section>
 
@@ -424,35 +437,20 @@ export default function CaseStudy() {
           on macOS Tahoe 26.5.1 and Chrome 160. VoiceOver was set to Italian,
           so the announcements are quoted in Italian, with my translation.
         </p>
-        <table className="mt-4 w-full border-collapse text-base">
-          <thead>
-            <tr className="border-b-2 border-ink text-left">
-              <th scope="col" className="py-2 pr-4 font-bold">
-                Step
-              </th>
-              <th scope="col" className="py-2 font-bold">
-                Announced
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {spoken.map(([step, italian, english]) => (
-              <tr key={step} className="border-b border-rule align-top">
-                <th scope="row" className="py-3 pr-4 text-left font-normal">
-                  {step}
-                </th>
-                <td className="py-3">
-                  <q lang="it">{italian}</q>
-                  <br />
-                  {english}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <StepTable
+          head={["Step", "Announced"]}
+          rows={spoken.map(([step, italian, english]) => [
+            step,
+            <Fragment key={step}>
+              <q lang="it">{italian}</q>
+              <br />
+              {english}
+            </Fragment>,
+          ])}
+        />
         <p>
           After &quot;zzz&quot; VoiceOver did not say &quot;No results&quot;.
-          It does after a fix. Section 9 has the details.
+          It does after a fix. Section {sectionNumber("limitations")} has the details.
         </p>
         <p>
           On the inaccessible version, Down Arrow did nothing and VoiceOver
@@ -474,28 +472,10 @@ export default function CaseStudy() {
           key. This shows what the screen reader has to work with. It does
           not show what it says.
         </p>
-        <table className="mt-4 w-full border-collapse text-base">
-          <thead>
-            <tr className="border-b-2 border-ink text-left">
-              <th scope="col" className="py-2 pr-4 font-bold">
-                Step
-              </th>
-              <th scope="col" className="py-2 font-bold">
-                Exposed for the accessible version
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {exposed.map(([step, state]) => (
-              <tr key={step} className="border-b border-rule align-top">
-                <th scope="row" className="py-3 pr-4 text-left font-normal">
-                  {step}
-                </th>
-                <td className="py-3">{state}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <StepTable
+          head={["Step", "Exposed for the accessible version"]}
+          rows={exposed}
+        />
         <p>
           At every one of these steps the inaccessible version is exposed as
           a text box with no name, no expanded state and no active option.
@@ -548,7 +528,7 @@ export default function CaseStudy() {
           </li>
           <li>
             A library. At work I use <strong>React Aria</strong>, and in a
-            product I would start from it (the third demo in section 3 is
+            product I would start from it (the third demo in section {sectionNumber("demo")} is
             built with it). Its ComboBox handles the keyboard,
             focus and ARIA described on this page, and also cases this
             component leaves out, such as touch devices and options loaded
@@ -686,7 +666,7 @@ export default function CaseStudy() {
           </li>
           <li>
             The accessibility tree in Chrome for all three demos, as listed
-            in section 7.
+            in section {sectionNumber("screen-readers")}.
           </li>
           <li>
             The React Aria demo: filtering, Enter, Tab picking the highlighted
@@ -710,7 +690,7 @@ export default function CaseStudy() {
           milliseconds. A lab run cannot measure INP, which needs real
           visits. The scores were 100 in every category on the home page.
           This page scores 95 for accessibility: the one failed audit is the
-          missing label on the inaccessible demo in section 3, which is there
+          missing label on the inaccessible demo in section {sectionNumber("demo")}, which is there
           on purpose.
         </p>
 
@@ -727,7 +707,8 @@ export default function CaseStudy() {
           <li>200% zoom: the pages read well.</li>
           <li>
             VoiceOver on the three demos and the quiz: the announcements are
-            in section 7 and the problems in section 9.
+            in section {sectionNumber("screen-readers")} and the problems in section{" "}
+            {sectionNumber("limitations")}.
           </li>
           <li>
             VoiceOver on the home page: the &quot;Personal life&quot;
