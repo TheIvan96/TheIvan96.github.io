@@ -278,7 +278,7 @@ export default function CaseStudy() {
               , the library I use at work. Its source file is{" "}
               {lines(ariaSource)} lines long, against {lines(source)} for the
               version I wrote by hand, and none of those lines handle keys or
-              ARIA. The library makes some choices differently:
+              ARIA states. The library makes some choices differently:
             </p>
             <ul>
               <li>
@@ -655,10 +655,13 @@ export default function CaseStudy() {
             field and the ARIA attributes after each key.
           </li>
           <li>Filtering, the result count and the empty state.</li>
-          <li>Selecting with a click while focus stays in the field.</li>
           <li>
-            An axe scan of every page for WCAG 2.2 A and AA rules, with the
-            inaccessible demo excluded.
+            Selecting with a click while focus stays in the field, and the
+            toggle button opening and closing the list.
+          </li>
+          <li>
+            An axe scan of every page, the 404 page included, for WCAG 2.2 A
+            and AA rules, with the inaccessible demo excluded.
           </li>
           <li>
             A second axe scan of the inaccessible demo alone. It reports one
@@ -700,10 +703,10 @@ export default function CaseStudy() {
           out loud.
         </p>
         <p>
-          Lighthouse runs in the same pipeline and again on the published
-          site. On the published site, as the median of three lab runs with
-          the mobile profile, the largest contentful paint was 1.1 seconds on
-          both pages, with a layout shift of 0 and a total blocking time of 0
+          Lighthouse runs in the same pipeline, on the local build. I also
+          measured the published site once, on 29 December 2026. As the
+          median of three lab runs with the mobile profile, the largest
+          contentful paint was 1.1 seconds on both pages, with a layout shift of 0 and a total blocking time of 0
           milliseconds. A lab run cannot measure INP, which needs real
           visits. The scores were 100 in every category on the home page.
           This page scores 95 for accessibility: the one failed audit is the

@@ -11,7 +11,7 @@ export const projects: Project[] = [
     title: "Accessible combobox",
     status: "Case study",
     summary:
-      "A combobox in React and TypeScript, built twice: once the way it often ships, and once so it works with a keyboard and a screen reader. The case study covers the decisions, the alternatives I rejected and the testing.",
+      "A combobox in React and TypeScript, built three times: the way it often ships, by hand so it works with a keyboard and a screen reader, and with React Aria. The case study covers the decisions, the alternatives I rejected and the testing.",
     stack: "React, TypeScript, Playwright, axe",
     link: {
       href: "/case-studies/accessible-combobox/",

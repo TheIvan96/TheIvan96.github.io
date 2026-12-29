@@ -122,6 +122,42 @@ test("Home and End are not used to move through the options", async ({
   await expect(input).toHaveValue("la");
 });
 
+test("Left and Right Arrow move the caret in the text", async ({ page }) => {
+  const { input, active } = await setup(page);
+  await page.keyboard.type("la");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("x");
+  await expect(input).toHaveValue("lxa");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("y");
+  await expect(input).toHaveValue("lxay");
+  await expect(active).toHaveCount(0);
+});
+
+test("Enter keeps its default action unless an option is active", async ({
+  page,
+}) => {
+  const { input, active } = await setup(page);
+  // dispatchEvent returns false when a handler prevented the default action,
+  // which for Enter is submitting the form around the field.
+  const enterKeepsDefault = () =>
+    input.evaluate((el) =>
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+    );
+  await page.keyboard.type("li");
+  expect(await enterKeepsDefault()).toBe(true);
+  await expect(input).toHaveValue("li");
+  await page.keyboard.press("ArrowDown");
+  await expect(active).toHaveCount(1);
+  expect(await enterKeepsDefault()).toBe(false);
+});
+
 test("Tab closes the list and does not pick the active option", async ({
   page,
 }) => {
@@ -143,6 +179,18 @@ test("clicking an option selects it and keeps focus in the input", async ({
   await expect(input).toHaveValue("Umbria");
   await expect(input).toBeFocused();
   await expect(listbox).toBeHidden();
+});
+
+test("the toggle button opens and closes the list, with focus in the input", async ({
+  page,
+}) => {
+  const { input, listbox } = await setup(page);
+  const toggle = page.getByRole("button", { name: "Show Region options" });
+  await toggle.click();
+  await expect(listbox).toBeVisible();
+  await toggle.click();
+  await expect(listbox).toBeHidden();
+  await expect(input).toBeFocused();
 });
 
 test("axe passes on the open accessible combobox", async ({ page }) => {
