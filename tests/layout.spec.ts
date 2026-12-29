@@ -49,7 +49,7 @@ test("tab order on the home page follows the reading order, with a visible indic
 }) => {
   await page.goto("/");
   const seen: string[] = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.keyboard.press("Tab");
     const focused = page.locator(":focus");
     seen.push((await focused.innerText()).trim());
@@ -66,6 +66,7 @@ test("tab order on the home page follows the reading order, with a visible indic
     "ivan.esposito.cpl@gmail.com",
     "linkedin.com/in/ivan-esposito",
     "github.com/TheIvan96",
+    "privacy statement",
   ]);
 });
 
@@ -94,5 +95,26 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
         ),
       ).toBe("auto");
     }
+  });
+}
+
+// The privacy note on the home page says so: no cookies, no storage, no third-party requests.
+for (const path of ["/", "/case-studies/accessible-combobox/"]) {
+  test(`no cookies, storage or third-party requests on ${path}`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const foreign: string[] = [];
+    page.on("request", (request) => {
+      const url = request.url();
+      if (url.startsWith("http") && !url.startsWith(baseURL!)) foreign.push(url);
+    });
+    await page.goto(path, { waitUntil: "networkidle" });
+    expect(foreign).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+    expect(
+      await page.evaluate(() => localStorage.length + sessionStorage.length),
+    ).toBe(0);
   });
 }

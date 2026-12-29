@@ -138,6 +138,16 @@ export default function Home() {
               </div>
             ))}
           </dl>
+          <h3 className="mt-10 text-xl font-bold">Privacy</h3>
+          <p className="measure mt-2 text-base">
+            This site sets no cookies and has no analytics or trackers. It is
+            hosted on GitHub Pages, so GitHub logs the IP address of each
+            visit, as its{" "}
+            <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+              privacy statement
+            </a>{" "}
+            describes. If you email me, I use your message only to reply.
+          </p>
         </div>
       </section>
     </>
