@@ -1,0 +1,27 @@
+export type Project = {
+  title: string;
+  status: "Case study" | "In progress";
+  summary: string;
+  stack?: string;
+  link?: { href: string; label: string };
+};
+
+export const projects: Project[] = [
+  {
+    title: "Accessible combobox",
+    status: "Case study",
+    summary:
+      "A combobox in React and TypeScript, built twice: once the way it often ships, and once so it works with a keyboard and a screen reader. The case study covers the decisions, the alternatives I rejected and the testing.",
+    stack: "React, TypeScript, Playwright, axe",
+    link: {
+      href: "/case-studies/accessible-combobox/",
+      label: "Read the case study",
+    },
+  },
+  {
+    title: "Fuel prices in Italy",
+    status: "In progress",
+    summary:
+      "A project on the public fuel price data published by the Italian Ministry of Enterprise and Made in Italy (MIMIT). There are no results to show yet.",
+  },
+];
