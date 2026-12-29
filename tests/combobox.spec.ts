@@ -207,3 +207,20 @@ test("the same status message twice in a row is emptied in between", async ({
   await expect(status).toHaveText("");
   await expect(status).toHaveText("No results");
 });
+
+test("the same status message differs after the list was closed in between", async ({
+  page,
+}) => {
+  const { input, status } = await setup(page);
+  const raw = () => status.evaluate((el) => el.textContent);
+  await input.fill("zzz");
+  await expect.poll(raw).toContain("No results");
+  const first = await raw();
+  await input.press("Escape");
+  await expect(status).toHaveText("");
+  // Longer than the pause before an empty message is written.
+  await page.waitForTimeout(700);
+  await input.press("z");
+  await expect.poll(raw).toContain("No results");
+  expect(await raw()).not.toBe(first);
+});

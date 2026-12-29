@@ -35,7 +35,9 @@ export function Combobox({ label, options, name }: Props) {
       // VoiceOver stayed silent when a message matched the one it spoke last,
       // even with the region emptied in between. A trailing no-break space on
       // every other message makes two in a row differ.
-      odd.current = !odd.current;
+      // Only a spoken message flips it: closing the list in between must not
+      // bring the next message back to the same string.
+      if (message) odd.current = !odd.current;
       setAnnounced(message && odd.current ? `${message}\u00a0` : message);
     }, pause);
     return () => {
