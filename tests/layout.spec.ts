@@ -44,7 +44,7 @@ test("tab order on the home page follows the reading order, with a visible indic
 }) => {
   await page.goto("/");
   const seen: string[] = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 11; i++) {
     await page.keyboard.press("Tab");
     const focused = page.locator(":focus");
     seen.push((await focused.innerText()).trim());
@@ -58,6 +58,7 @@ test("tab order on the home page follows the reading order, with a visible indic
     "Contact",
     "Personal life",
     "Read the case study",
+    "Open the color explorer",
     "ivan.esposito.cpl@gmail.com",
     "linkedin.com/in/ivan-esposito",
     "github.com/TheIvan96",

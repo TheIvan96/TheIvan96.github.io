@@ -1,9 +1,10 @@
 # Portfolio
 
-Source of [theivan96.github.io](https://theivan96.github.io/), the personal site of Ivan Esposito. It has a home page and a case study on building an accessible combobox in React and TypeScript. The case study puts three versions of the control on one page: an inaccessible one, one written by hand, and one built with React Aria Components.
+Source of [theivan96.github.io](https://theivan96.github.io/), the personal site of Ivan Esposito. It has a home page, a case study on building an accessible combobox in React and TypeScript, and a color contrast explorer with a 3D view and an equivalent table. The case study puts three versions of the control on one page: an inaccessible one, one written by hand, and one built with React Aria Components.
 
 - [Read the case study](https://theivan96.github.io/case-studies/accessible-combobox/)
 - [Download it as a PDF](https://theivan96.github.io/case-studies/accessible-combobox.pdf)
+- [Open the color contrast explorer](https://theivan96.github.io/projects/color-explorer/)
 
 ## Stack
 
@@ -13,6 +14,7 @@ Source of [theivan96.github.io](https://theivan96.github.io/), the personal site
 | TypeScript, with `strict` and `noUncheckedIndexedAccess` | Types |
 | Tailwind CSS 4 | Styles. The colour tokens are in `src/app/globals.css` |
 | React Aria Components | The third demo only |
+| three.js and React Three Fiber | The 3D view of the color explorer only |
 | Shiki | Code highlighting at build time |
 | Playwright and axe | Browser tests, demo screenshots and the PDF |
 | Lighthouse CI | Limits on LCP, CLS and total blocking time |
@@ -54,10 +56,14 @@ src/
     not-found.tsx                             404
     globals.css                               tokens, focus styles, print styles
     case-studies/accessible-combobox/page.tsx the case study
+    projects/color-explorer/page.tsx          the color explorer
   components/
     combobox/Combobox.tsx                     written by hand, accessible
     combobox/BrokenCombobox.tsx               inaccessible on purpose, do not reuse
     combobox/AriaCombobox.tsx                 built with React Aria Components
+    color-explorer/ColorExplorer.tsx          state, controls and layout of the tool
+    color-explorer/PointCloud.tsx             the 3D view, the only file that loads three.js
+  lib/color/                                  color math, no React and no three.js
   content/
     combobox-sections.ts                      section titles and their numbers
     projects.ts                               project list on the home page
@@ -84,10 +90,11 @@ The target is WCAG 2.2 AA. Automated tests cover:
 - axe scans of every page, the 404 page included
 - reflow at 320 CSS pixels and layout at 200% zoom
 - tab order and focus outline on the home page
+- the color explorer with the keyboard, without WebGL and after a lost WebGL context
 
 The inaccessible demo is left out of the page scan, and a separate test asserts that axe flags it. Because of that demo, Lighthouse reports a missing label on the case study page.
 
-Screen reader output was checked by hand with VoiceOver and Chrome on macOS. The [manual checklist](docs/manual-a11y-checklist.md) has the results and what is still untested.
+Screen reader output was checked by hand with VoiceOver and Chrome on macOS. The [manual checklist](docs/manual-a11y-checklist.md) has the results and what is still untested. The color explorer has not been checked by hand yet.
 
 ## Deployment
 

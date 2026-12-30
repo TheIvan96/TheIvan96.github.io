@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
-import { comboboxPath } from "../src/content/site";
+import { colorExplorerPath, comboboxPath } from "../src/content/site";
 
-export const pages = ["/", comboboxPath];
+export const pages = ["/", comboboxPath, colorExplorerPath];
 
 export const horizontalOverflow = (page: Page) =>
   page.evaluate(

@@ -5,3 +5,4 @@ export const basePath = process.env.BASE_PATH ?? "";
 export const siteUrl = process.env.SITE_URL ?? "https://theivan96.github.io";
 
 export const comboboxPath = "/case-studies/accessible-combobox/";
+export const colorExplorerPath = "/projects/color-explorer/";

@@ -12,11 +12,13 @@
     "pdf": "node scripts/build-pdf.mts"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-aria-components": "^1.23.0",
     "react-dom": "19.3.1",
-    "shiki": "^4.8.3"
+    "shiki": "^4.8.3",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -26,6 +28,7 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",

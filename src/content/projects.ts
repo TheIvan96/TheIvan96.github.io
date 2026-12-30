@@ -1,8 +1,8 @@
-import { comboboxPath } from "./site";
+import { colorExplorerPath, comboboxPath } from "./site";
 
 export type Project = {
   title: string;
-  status: "Case study" | "In progress";
+  status: "Case study" | "Live tool" | "In progress";
   summary: string;
   stack?: string;
   link?: { href: string; label: string };
@@ -18,6 +18,17 @@ export const projects: Project[] = [
     link: {
       href: comboboxPath,
       label: "Read the case study",
+    },
+  },
+  {
+    title: "Color contrast explorer",
+    status: "Live tool",
+    summary:
+      "Pick a color and see which others are readable with it. About 4,000 colors in a 3D view, and the same colors in a table that works with a keyboard. It also simulates color vision deficiencies and checks the pairs of a palette.",
+    stack: "React, TypeScript, three.js, React Three Fiber",
+    link: {
+      href: colorExplorerPath,
+      label: "Open the color explorer",
     },
   },
   {

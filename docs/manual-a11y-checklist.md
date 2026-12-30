@@ -2,9 +2,9 @@
 
 Automated tests cover attributes and key handling. Everything below needs a person.
 Fill in one row per check: result (pass, fail, note), date, browser and version, assistive technology and version.
-Partly run on 29 December 2026. See Results at the end.
+Partly run on 29 December 2026, before the color explorer existed. See Results at the end.
 
-Pages to check: `/` and `/case-studies/accessible-combobox/`. Skip the inaccessible demo except where a step names it.
+Pages to check: `/`, `/case-studies/accessible-combobox/` and `/projects/color-explorer/`. Skip the inaccessible demo except where a step names it.
 
 ## Keyboard only
 
@@ -49,6 +49,19 @@ Run with VoiceOver and Safari on macOS, VoiceOver and Safari on iOS, and NVDA wi
 - [ ] Every target is at least 24 by 24 CSS px (WCAG 2.5.8).
 - [ ] Combobox works with touch on iOS and Android: open, pick, dismiss.
 - [ ] Voice control (macOS Voice Control or similar): "Click Region" focuses the field, "Click Show Region options" opens the list.
+
+## Color explorer
+
+- [ ] Keyboard only: change the base color, the contrast and the simulation, select a row, save it, copy the CSS.
+- [ ] Keyboard only: rotate and zoom the 3D view, then leave it with Tab and Shift+Tab.
+- [ ] Screen reader: the count of passing colors is announced after each filter change, and not too often while typing.
+- [ ] Screen reader: a table row reads its hex value, contrast and Pass or Fail.
+- [ ] Screen reader: "saved", "removed" and "copied" messages are announced.
+- [ ] Screen reader: after Remove, focus lands on the "Your palette" heading.
+- [ ] Real phone: one finger sideways rotates, up and down scrolls the page, a tap selects a point.
+- [ ] Real phone: record 10 seconds of rotation in DevTools. Target 60 fps, at least 30. Write down the model.
+- [ ] Real phone: interactions stay within 200 ms while changing filters.
+- [ ] 200% zoom: the 3D view, its buttons and the table are all usable.
 
 ## PDF
 
